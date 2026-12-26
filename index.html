@@ -11,8 +11,23 @@
   <meta property="og:image" content="https://xiawei0277.github.io/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg">
-  <link rel="stylesheet" href="assets/styles.css">
-  <script src="assets/main.js" defer></script>
+  <script>
+    // Resolve preferences before the first paint.
+    const root = document.documentElement;
+    const systemDark = matchMedia('(prefers-color-scheme: dark)');
+    function preference(key, value) {
+      try {
+        if (value) localStorage.setItem(key, value);
+        return localStorage.getItem(key);
+      } catch { return null; }
+    }
+    const requested = new URLSearchParams(location.search).get('lang');
+    root.lang = (requested || preference('language')) === 'en' ? 'en' : 'zh-CN';
+    let chosenTheme = preference('theme');
+    root.dataset.theme = chosenTheme || (systemDark.matches ? 'dark' : 'light');
+  </script>
+  <link rel="stylesheet" href="assets/styles.css?v=2">
+  <script src="assets/main.js?v=2" defer></script>
 </head>
 <body id="top">
 <main>
@@ -20,11 +35,21 @@
     <div class="identity">
       <img src="assets/avatar.jpg" alt="xiawei0277 的头像" width="72" height="72">
       <h1>xiawei0277</h1>
+      <div class="preferences" hidden>
+        <button type="button" id="language" lang="en">English</button>
+        <button type="button" id="theme" aria-label="切换到深色模式">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="moon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+          </svg>
+        </button>
+      </div>
     </div>
     <div class="bio">
-      <p>我目前在做计算机视觉方向的实习，预计 2027 年毕业。</p>
-      <p id="focus">最近主要做视频超分和全景图修复，也在研究怎么用一张 24 GB 显卡更快地处理长视频。</p>
-      <p id="life">我把一些模型适配和推理优化的代码放在 GitHub 上。工作之余喜欢打羽毛球。</p>
+      <p data-en="I’m a computer vision intern and expect to graduate in 2027. I work on video super-resolution, depth estimation and panorama restoration.">我目前在做计算机视觉方向的实习，预计 2027 年毕业。做过视频超分、深度估计和全景修复。</p>
+      <p id="focus" data-en="I specialize in model inference and GPU kernel optimization. To process longer videos on a single 24 GB GPU, I tune KV cache scheduling, fuse kernels with Triton and overlap data transfers with computation.">我擅长模型推理和算子优化。为了在一张 24 GB 显卡上处理更长的视频，我会调整 KV Cache 调度，用 Triton 融合算子，让数据传输和计算尽量并行。</p>
+      <p id="life" data-en="I’m currently studying video generation and large multimodal models. Away from the screen, I play badminton.">最近在学习视频生成和多模态大模型。工作之余，我喜欢打羽毛球。</p>
+      <p data-en="If you’re working on video restoration or speeding up inference, I’d love to compare notes. Feel free to email me or find me on GitHub.">如果你也在做视频修复或推理加速，欢迎通过邮件或 GitHub 交流。</p>
     </div>
     <address id="contact">
       <a href="mailto:xiawei0277@163.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>xiawei0277@163.com</a>
@@ -33,12 +58,12 @@
   </header>
   <section id="projects">
     <div class="toolbar">
-      <h2>开源项目</h2>
+      <h2 data-en="Open source">开源项目</h2>
       <div role="group" aria-label="按方向筛选" hidden>
-        <button data-filter="all" aria-pressed="true">全部<sup>7</sup></button>
-        <button data-filter="sr" aria-pressed="false">视频超分<sup>2</sup></button>
-        <button data-filter="pano" aria-pressed="false">全景图<sup>1</sup></button>
-        <button data-filter="gen" aria-pressed="false">多模态生成<sup>4</sup></button>
+        <button data-filter="all" aria-pressed="true"><span data-en="All">全部</span><sup>7</sup></button>
+        <button data-filter="sr" aria-pressed="false"><span data-en="Video SR">视频超分</span><sup>2</sup></button>
+        <button data-filter="pano" aria-pressed="false"><span data-en="Panoramas">全景图</span><sup>1</sup></button>
+        <button data-filter="gen" aria-pressed="false"><span data-en="Multimodal">多模态生成</span><sup>4</sup></button>
       </div>
     </div>
     <span role="status" class="sr"></span>
@@ -46,10 +71,10 @@
       <img src="assets/p-flashvsr.svg" alt="" width="200" height="120">
       <div>
         <h3><a href="https://github.com/xiawei0277/FlashVSR_Plus" target="_blank" rel="noopener noreferrer">FlashVSR_Plus <span>↗</span></a></h3>
-        <p>优化 FlashVSR+ 的显存调度和解码，单卡 24 GB 可流式超分到 2K 或 4K。</p><p class="metric">推理耗时 200.77 → 142.13 s<span>RAM 71.73 → 21.56 GB</span></p>
+        <p data-en="I optimized memory scheduling and decoding in FlashVSR+ for streaming super-resolution at 2K or 4K on a single 24 GB GPU.">优化 FlashVSR+ 的显存调度和解码，单卡 24 GB 可流式超分到 2K 或 4K。</p><p class="metric"><span data-en="Inference 200.77 → 142.13 s">推理耗时 200.77 → 142.13 s</span><span>RAM 71.73 → 21.56 GB</span></p>
         <details>
-          <summary>技术细节</summary>
-          <p>面向单步扩散流式视频超分的推理优化框架：一张 24GB 显卡，就能把视频流式超分到 2K / 4K。围绕自适应显存与 KV Cache 调度、Pinned Memory 异步传输、Triton 融合算子与 BF16 解码，把速度和显存一起压下来。</p><p>还支持精确分辨率的 strict / relaxed 模式、小波色彩校正与性能剖析。</p><p>单卡 24 GB，48 帧，24 fps，1344×768 → 2688×1536。项目 README 记录的推理耗时下降 29.2%，RAM 占用下降 69.9%。</p><small>基于 FlashVSR+ 的推理优化与单卡适配</small>
+          <summary data-en="Technical details">技术细节</summary>
+          <p data-en="This single-step diffusion pipeline adjusts GPU memory allocation and KV cache scheduling on the fly. It uses asynchronous transfers from pinned memory, fused Triton kernels and BF16 decoding.">面向单步扩散流式视频超分的推理优化框架：一张 24GB 显卡，就能把视频流式超分到 2K / 4K。围绕自适应显存与 KV Cache 调度、Pinned Memory 异步传输、Triton 融合算子与 BF16 解码，把速度和显存一起压下来。</p><p data-en="It also supports strict and relaxed output sizing, wavelet color correction and performance profiling.">还支持精确分辨率的 strict / relaxed 模式、小波色彩校正与性能剖析。</p><p data-en="The README reports 29.2% less inference time and 69.9% lower RAM use for 48 frames at 24 fps, upscaled from 1344×768 to 2688×1536 on one 24 GB GPU.">单卡 24 GB，48 帧，24 fps，1344×768 → 2688×1536。项目 README 记录的推理耗时下降 29.2%，RAM 占用下降 69.9%。</p><small data-en="Single-GPU adaptation and inference optimizations for FlashVSR+">基于 FlashVSR+ 的推理优化与单卡适配</small>
         </details>
       </div>
     </article>
@@ -57,10 +82,10 @@
       <img src="assets/p-taomate.svg" alt="" width="200" height="120">
       <div>
         <h3><a href="https://github.com/xiawei0277/TaoMate-RefVSR" target="_blank" rel="noopener noreferrer">TaoMate-RefVSR <span>↗</span></a></h3>
-        <p>用参考图或高清首帧引导视频超分，支持 2×、3× 和 4× 放大。缓存提示词后可跳过 62 GB 的文本编码器。</p><p class="metric">ViT3D 解码提速约 1.56×</p>
+        <p data-en="Upscale video by 2×, 3× or 4× with an optional reference image or high-resolution first frame. Cached prompt embeddings let you skip the 62 GB text encoder.">用参考图或高清首帧引导视频超分，支持 2×、3× 和 4× 放大。缓存提示词后可跳过 62 GB 的文本编码器。</p><p class="metric"><span data-en="ViT3D decoding ≈ 1.56× faster">ViT3D 解码提速约 1.56×</span></p>
         <details>
-          <summary>技术细节</summary>
-          <p>基于 MiniMax H3-Ref2VA 的全序列视频超分，支持 2× / 3× / 4× 放大，以及可选参考图与高清首帧锚点。围绕单卡 24GB 做了一整套加速：缓存提示词跳过 62GB TextEncoder、2-Slot Ping-Pong Offload、零拷贝注意力与自适应头分组。</p><p>ViT3D 解码约 1.56× 提速，并提供 <code>--color-fix</code> 色彩一致性修复与 FastAPI / Gradio 服务化。</p><small>基于 TaoMate-RefVSR（上游 TaoLiveAIGC）的适配与加速</small>
+          <summary data-en="Technical details">技术细节</summary>
+          <p data-en="The pipeline uses MiniMax H3-Ref2VA to process full sequences. To fit a single 24 GB GPU, it combines two-slot ping-pong offloading, zero-copy attention and adaptive attention head grouping.">基于 MiniMax H3-Ref2VA 的全序列视频超分，支持 2× / 3× / 4× 放大，以及可选参考图与高清首帧锚点。围绕单卡 24GB 做了一整套加速：缓存提示词跳过 62GB TextEncoder、2-Slot Ping-Pong Offload、零拷贝注意力与自适应头分组。</p><p data-en="ViT3D decoding runs about 1.56× faster. The --color-fix option improves color consistency. FastAPI and Gradio interfaces are included.">ViT3D 解码约 1.56× 提速，并提供 <code>--color-fix</code> 色彩一致性修复与 FastAPI / Gradio 服务化。</p><small data-en="Adapted and optimized from TaoLiveAIGC’s TaoMate-RefVSR">基于 TaoMate-RefVSR（上游 TaoLiveAIGC）的适配与加速</small>
         </details>
       </div>
     </article>
@@ -68,10 +93,11 @@
       <img src="assets/p-panorama.svg" alt="" width="200" height="120">
       <div>
         <h3><a href="https://github.com/xiawei0277/hyworld2.0-panorama" target="_blank" rel="noopener noreferrer">hyworld2.0-panorama <span>↗</span></a></h3>
-        <p>生成和修复 2:1 全景图。通过多视角细化处理模糊区域，用掩码保护原图中的主体，支持 4K 批量处理。</p>
+        <p data-en="Generate and restore 2:1 panoramas in batches at up to 4K. Multi-view refinement sharpens blurry regions while masks protect the original subject.">生成和修复 2:1 全景图。通过多视角细化处理模糊区域，用掩码保护原图中的主体，支持 4K 批量处理。</p>
+        <p class="benefit" data-en="Resume a 4K batch from an intermediate checkpoint instead of starting over.">4K 批处理可从中间步骤恢复，中断后不用从头生成。</p>
         <details>
-          <summary>技术细节</summary>
-          <p>一条针对全景图模糊问题的生成、修复与精修工具链：从 2:1 等距柱状全景图生成，到 4K 批量处理（支持断点续跑）、多视角细化，再到用 VLM 诊断 + SAM 掩码 + 图像编辑修复语义缺陷。</p><p>包含 HY-Pano + MVDiffusion 多视角细化、输入对象区域保护与超分，兼容 Hunyuan Image 3 / Qwen-Image-Edit 风格。</p><small>围绕 HY-World 2.0 的全景图工作流</small>
+          <summary data-en="Technical details">技术细节</summary>
+          <p data-en="The workflow generates equirectangular panoramas and supports resumable batch processing. A vision-language model identifies visual errors, SAM creates masks and an image editor repairs the affected regions.">一条针对全景图模糊问题的生成、修复与精修工具链：从 2:1 等距柱状全景图生成，到 4K 批量处理（支持断点续跑）、多视角细化，再到用 VLM 诊断 + SAM 掩码 + 图像编辑修复语义缺陷。</p><p data-en="It combines HY-Pano with MVDiffusion for multi-view refinement, subject protection and upscaling. It also supports Hunyuan Image 3 and Qwen-Image-Edit workflows.">包含 HY-Pano + MVDiffusion 多视角细化、输入对象区域保护与超分，兼容 Hunyuan Image 3 / Qwen-Image-Edit 风格。</p><small data-en="Panorama workflow built around HY-World 2.0">围绕 HY-World 2.0 的全景图工作流</small>
         </details>
       </div>
     </article>
@@ -79,10 +105,11 @@
       <img src="assets/p-voicedesign.svg" alt="" width="200" height="120">
       <div>
         <h3><a href="https://github.com/xiawei0277/Qwen3-VL-Image-to-VoiceDesign" target="_blank" rel="noopener noreferrer">Qwen3-VL-Image-to-VoiceDesign <span>↗</span></a></h3>
-        <p>从虚构角色的图像出发，用 Qwen3-VL 描述角色的说话方式，再通过 Qwen3-TTS 合成声音。</p>
+        <p data-en="Design a voice for a fictional character from an image. Qwen3-VL describes how the character might speak, then Qwen3-TTS synthesizes the audio.">从虚构角色的图像出发，用 Qwen3-VL 描述角色的说话方式，再通过 Qwen3-TTS 合成声音。</p>
+        <p class="benefit" data-en="Similar voices are automatically adjusted to make characters easier to tell apart.">批量配音时自动区分相似声线，让不同角色更容易听辨。</p>
         <details>
-          <summary>技术细节</summary>
-          <p>给一张人物图片，设计出属于这个角色的声音：先用 Qwen3-VL 依次生成 Visual Profile、Persona Profile、Speaking Behavior 与 Voice Fingerprint，再转成中文 VoiceDesign instruct，由 Qwen3-TTS 合成音频。</p><p>支持单图 / 批量、vLLM / vLLM-Omni 与跨图声线去重。仅用于虚构角色的声线设计，不预测真人声音。</p><small>角色声线设计流水线 · 虚构角色限定</small>
+          <summary data-en="Technical details">技术细节</summary>
+          <p data-en="Qwen3-VL builds a visual profile, a persona, a description of speaking habits and a voice fingerprint. The pipeline converts these into a Chinese VoiceDesign prompt.">给一张人物图片，设计出属于这个角色的声音：先用 Qwen3-VL 依次生成 Visual Profile、Persona Profile、Speaking Behavior 与 Voice Fingerprint，再转成中文 VoiceDesign instruct，由 Qwen3-TTS 合成音频。</p><p data-en="Runs on individual images or batches with vLLM or vLLM-Omni and checks for duplicate voices across images. It does not predict the voices of real people.">支持单图 / 批量、vLLM / vLLM-Omni 与跨图声线去重。仅用于虚构角色的声线设计，不预测真人声音。</p><small data-en="Voice design for fictional characters only">角色声线设计流水线 · 虚构角色限定</small>
         </details>
       </div>
     </article>
@@ -90,10 +117,11 @@
       <img src="assets/p-comfyui.svg" alt="" width="200" height="120">
       <div>
         <h3><a href="https://github.com/xiawei0277/minimax-h3-comfyui" target="_blank" rel="noopener noreferrer">minimax-h3-comfyui <span>↗</span></a></h3>
-        <p>把 MiniMax H3 接入 ComfyUI，支持组合参考图、视频和音频，也可以从表格批量读取提示词。</p>
+        <p data-en="Run MiniMax H3 in ComfyUI with image, video and audio references. Import prompts from spreadsheets for batch generation.">把 MiniMax H3 接入 ComfyUI，支持组合参考图、视频和音频，也可以从表格批量读取提示词。</p>
+        <p class="benefit" data-en="Queue a spreadsheet of prompts in one go without copying each one by hand.">一张表格就能批量生成视频，省去逐条复制提示词的步骤。</p>
         <details>
-          <summary>技术细节</summary>
-          <p>把 MiniMax H3 接进 ComfyUI 的本地推理扩展：PDD Acc 加速节点支持官方 8 Step 权重，可组合多张参考图 / 视频 / 音频，也能读取 Excel 提示词批量生成首帧、尾帧与首尾帧视频。</p><p>还包含竖屏转横屏的 Fun ControlNet 2.0 Outpainting、SageAttention，以及每次输出自动保存的 <code>*_metrics.json</code> 性能记录。</p><small>非官方社区扩展 · 面向 MiniMax H3 本地工作流</small>
+          <summary data-en="Technical details">技术细节</summary>
+          <p data-en="The PDD Acc node supports the official eight-step weights. Excel prompts can guide video generation with a first frame, a last frame or both.">把 MiniMax H3 接进 ComfyUI 的本地推理扩展：PDD Acc 加速节点支持官方 8 Step 权重，可组合多张参考图 / 视频 / 音频，也能读取 Excel 提示词批量生成首帧、尾帧与首尾帧视频。</p><p data-en="Fun ControlNet 2.0 outpainting extends portrait video to landscape. The extension supports SageAttention and saves performance data in *_metrics.json for each output.">还包含竖屏转横屏的 Fun ControlNet 2.0 Outpainting、SageAttention，以及每次输出自动保存的 <code>*_metrics.json</code> 性能记录。</p><small data-en="Unofficial community extension for local MiniMax H3 workflows">非官方社区扩展 · 面向 MiniMax H3 本地工作流</small>
         </details>
       </div>
     </article>
@@ -101,10 +129,11 @@
       <img src="assets/p-wangp.svg" alt="" width="200" height="120">
       <div>
         <h3><a href="https://github.com/xiawei0277/minimax-h3-wangp" target="_blank" rel="noopener noreferrer">minimax-h3-wangp <span>↗</span></a></h3>
-        <p>基于 WanGP 的命令行和批处理工具，可在 RTX 4090 上运行 MiniMax H3，也支持多卡任务调度。</p>
+        <p data-en="Command-line and batch tools for running MiniMax H3 on an RTX 4090 or scheduling jobs across multiple GPUs with WanGP.">基于 WanGP 的命令行和批处理工具，可在 RTX 4090 上运行 MiniMax H3，也支持多卡任务调度。</p>
+        <p class="benefit" data-en="Encode references at lower resolution to save VRAM and time while keeping the output resolution unchanged.">降低参考视频的编码分辨率，节省显存和时间，输出分辨率保持不变。</p>
         <details>
-          <summary>技术细节</summary>
-          <p>基于 WanGP / Wan2GP 的 MiniMax H3 推理工具集：提供 FL2VA / Ref2VA 命令行与批处理，覆盖 Full、Pruned、INT8、BF16 等多种规格，并对 RTX 4090 / SM89 做了兼容。</p><p>集成 LightX2V 4-step / PDD LoRA、Sol-Attention 与 metadata 性能记录，并用 FastAPI + Celery + Redis 组织多 GPU worker 服务化。只做适配与调度层，不含上游源码与权重。</p><small>基于 WanGP / Wan2GP 的适配与调度层</small>
+          <summary data-en="Technical details">技术细节</summary>
+          <p data-en="FL2VA and Ref2VA support Full, Pruned, INT8 and BF16 variants, including compatibility with the RTX 4090 and SM89.">基于 WanGP / Wan2GP 的 MiniMax H3 推理工具集：提供 FL2VA / Ref2VA 命令行与批处理，覆盖 Full、Pruned、INT8、BF16 等多种规格，并对 RTX 4090 / SM89 做了兼容。</p><p data-en="The tools integrate LightX2V four-step and PDD LoRAs, Sol-Attention and performance logging. FastAPI, Celery and Redis coordinate GPU workers. Upstream code and weights are excluded.">集成 LightX2V 4-step / PDD LoRA、Sol-Attention 与 metadata 性能记录，并用 FastAPI + Celery + Redis 组织多 GPU worker 服务化。只做适配与调度层，不含上游源码与权重。</p><small data-en="Adaptation and scheduling for WanGP / Wan2GP">基于 WanGP / Wan2GP 的适配与调度层</small>
         </details>
       </div>
     </article>
@@ -112,15 +141,16 @@
       <img src="assets/p-diffusers.svg" alt="" width="200" height="120">
       <div>
         <h3><a href="https://github.com/xiawei0277/minimax-h3-diffusers" target="_blank" rel="noopener noreferrer">minimax-h3-diffusers <span>↗</span></a></h3>
-        <p>用 Diffusers 跑 MiniMax H3 的图生视频和参考生成，对比 INT8 量化与 Turbo 加速的效果。</p>
+        <p data-en="Compare INT8 quantization and Turbo acceleration for image-to-video and reference-guided generation with MiniMax H3 in Diffusers.">用 Diffusers 跑 MiniMax H3 的图生视频和参考生成，对比 INT8 量化与 Turbo 加速的效果。</p>
+        <p class="benefit" data-en="Reuse fused LoRA weights and skip finished videos when resuming a batch.">复用已融合的 LoRA 权重，续跑时自动跳过已生成的视频。</p>
         <details>
-          <summary>技术细节</summary>
-          <p>基于 Hugging Face Diffusers 的 MiniMax-H3 INT8 / Turbo 本地推理与基准测试：FL2VA / Ref2VA 双链路带音频生成视频，结合 TorchAO INT8 weight-only、Turbo LoRA 预融合缓存与 CPU group offload。</p><p>还探索了多卡组件拆分、层并行与实验性的 Context Parallel，支持 SageAttention 与批量续跑。非官方社区工具。</p><small>非官方社区工具 · 基于 Hugging Face Diffusers</small>
+          <summary data-en="Technical details">技术细节</summary>
+          <p data-en="The FL2VA and Ref2VA pipelines generate video with audio. They use TorchAO INT8 weight-only quantization, cached Turbo LoRA fusion and group offloading to the CPU.">基于 Hugging Face Diffusers 的 MiniMax-H3 INT8 / Turbo 本地推理与基准测试：FL2VA / Ref2VA 双链路带音频生成视频，结合 TorchAO INT8 weight-only、Turbo LoRA 预融合缓存与 CPU group offload。</p><p data-en="Experiments include splitting components across GPUs, layer parallelism and context parallelism. SageAttention and resumable batch jobs are supported.">还探索了多卡组件拆分、层并行与实验性的 Context Parallel，支持 SageAttention 与批量续跑。非官方社区工具。</p><small data-en="Unofficial community tools built on Hugging Face Diffusers">非官方社区工具 · 基于 Hugging Face Diffusers</small>
         </details>
       </div>
     </article>
   </section>
-  <footer><a href="https://github.com/xiawei0277">© 2026 xiawei0277</a><a href="#top">回到顶部 ↑</a></footer>
+  <footer><a href="https://github.com/xiawei0277">© 2026 xiawei0277</a><a href="#top" data-en="Back to top ↑">回到顶部 ↑</a></footer>
 </main>
 </body>
 </html>
