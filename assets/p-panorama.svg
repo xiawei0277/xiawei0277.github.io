@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><path fill="#eee2d5" d="M0 0h400v240H0z"/><g fill="none" stroke="#824329" stroke-width="1.4">
+<polyline points="242.1,43.6 222.6,35.7" />
+<polyline points="252.7,50.5 210.2,33.4" />
+<polyline points="262.2,58.8 197.6,32.8" />
+<polyline points="270.4,68.5 185.0,34.1" />
+<polyline points="277.1,79.2 172.8,37.1" />
+<polyline points="282.2,90.8 161.1,41.9" />
+<polyline points="285.6,102.9 150.2,48.4" />
+<polyline points="287.1,115.5 140.4,56.3" />
+<polyline points="286.9,128.1 131.8,65.6" />
+<polyline points="284.8,140.6 124.7,76.0" />
+<polyline points="280.9,152.6 119.1,87.4" />
+<ellipse cx="200" cy="120" rx="13.00" ry="87" transform="rotate(22 200 120)"/>
+<polyline points="275.3,164.0 115.2,99.4" />
+<ellipse cx="200" cy="120" rx="25.71" ry="87" transform="rotate(22 200 120)"/>
+<polyline points="268.2,174.4 113.1,111.9" />
+<ellipse cx="200" cy="120" rx="37.84" ry="87" transform="rotate(22 200 120)"/>
+<polyline points="259.6,183.7 112.9,124.5" />
+<ellipse cx="200" cy="120" rx="49.12" ry="87" transform="rotate(22 200 120)"/>
+<polyline points="249.8,191.6 114.4,137.1" />
+<ellipse cx="200" cy="120" rx="59.30" ry="87" transform="rotate(22 200 120)"/>
+<polyline points="238.9,198.1 117.8,149.2" />
+<ellipse cx="200" cy="120" rx="68.15" ry="87" transform="rotate(22 200 120)"/>
+<polyline points="227.2,202.9 122.9,160.8" />
+<ellipse cx="200" cy="120" rx="75.47" ry="87" transform="rotate(22 200 120)"/>
+<polyline points="215.0,205.9 129.6,171.5" />
+<ellipse cx="200" cy="120" rx="81.09" ry="87" transform="rotate(22 200 120)"/>
+<polyline points="202.4,207.2 137.8,181.2" />
+<ellipse cx="200" cy="120" rx="84.89" ry="87" transform="rotate(22 200 120)"/>
+<polyline points="189.8,206.6 147.3,189.5" />
+<ellipse cx="200" cy="120" rx="86.78" ry="87" transform="rotate(22 200 120)"/>
+<polyline points="177.4,204.3 157.9,196.4" />
+<ellipse cx="200" cy="120" rx="184" ry="30" transform="rotate(-12 200 120)" stroke-width="2"/>
+</g></svg>
